@@ -52,7 +52,7 @@ CREATE TABLE IF NOT EXISTS reservations (
     id            SERIAL PRIMARY KEY,
     user_id       INTEGER REFERENCES users(id) ON DELETE SET NULL,
     customer_name VARCHAR(80)  NOT NULL,
-    email         VARCHAR(120) NOT NULL,
+    email         TEXT         NOT NULL,
     res_date      DATE         NOT NULL,
     res_time      TIME         NOT NULL,
     guests        INTEGER      NOT NULL CHECK (guests BETWEEN 1 AND 20),
@@ -69,3 +69,7 @@ CREATE INDEX IF NOT EXISTS reservations_status_idx ON reservations (status);
 ALTER TABLE reservations ADD COLUMN IF NOT EXISTS end_time TIME;
 ALTER TABLE reservations ADD COLUMN IF NOT EXISTS table_no INTEGER CHECK (table_no BETWEEN 1 AND 10);
 CREATE INDEX IF NOT EXISTS reservations_slot_idx ON reservations (res_date, table_no);
+
+-- Assessment 3: Support AES-256-GCM encrypted reservation emails.
+ALTER TABLE reservations
+ALTER COLUMN email TYPE TEXT;

@@ -4,6 +4,7 @@ const rateLimit = require('express-rate-limit');
 const { pool } = require('./db');
 const { sign, optionalAuth, requireAuth, requireAdmin } = require('./auth');
 const v = require('./validate');
+const { encrypt, decrypt } = require('./encryption');
 
 const router = express.Router();
 
@@ -249,7 +250,7 @@ router.post('/reservations', optionalAuth, async (req, res) => {
     const { rows } = await client.query(
       `INSERT INTO reservations (user_id, customer_name, email, res_date, res_time, end_time, table_no, guests)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
-      [req.user ? req.user.sub : null, data.name, data.email, data.date, data.start, data.end, data.tableNo, data.guests]
+      [req.user ? req.user.sub : null, data.name, encrypt(data.email), data.date, data.start, data.end, data.tableNo, data.guests]
     );
     await client.query('COMMIT');
     res.status(201).json({ id: rows[0].id, message: `Table ${data.tableNo} requested! Staff will confirm shortly.` });
@@ -262,12 +263,24 @@ router.post('/reservations', optionalAuth, async (req, res) => {
 });
 
 router.get('/reservations', requireAuth, async (req, res) => {
-  const userId = req.user.role === 'admin' ? null : req.user.sub;
+  const userId = req.user.role === 'admin'
+    ? null
+    : req.user.sub;
+
   const { rows } = await pool.query(
-    `${RES_SELECT} WHERE ($1::int IS NULL OR user_id = $1) ORDER BY res_date DESC, res_time DESC LIMIT 200`,
+    `${RES_SELECT}
+     WHERE ($1::int IS NULL OR user_id = $1)
+     ORDER BY res_date DESC, res_time DESC
+     LIMIT 200`,
     [userId]
   );
-  res.json(rows);
+
+  const reservations = rows.map((reservation) => ({
+    ...reservation,
+    email: decrypt(reservation.email)
+  }));
+
+  res.json(reservations);
 });
 
 router.patch('/reservations/:id', requireAdmin, async (req, res) => {
