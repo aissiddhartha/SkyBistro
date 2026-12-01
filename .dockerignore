@@ -1,6 +1,46 @@
+# Dependencies
 node_modules
+
+# Environment variables and secrets
 .env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+
+# Private keys and certificates
+**/*.key
+**/*.pem
+**/*.pfx
+**/*.p12
+
+# Git files
 .git
+.gitignore
+.gitattributes
+
+# Deployment files and documentation
 deploy
 docs
 *.md
+
+# Logs and test reports
+*.log
+coverage
+
+# Database backups
+*.dump
+*.backup
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Editor configuration
+.vscode
+.idea
+
+# Archive files
+*.zip
+*.tar
+*.tar.gz
