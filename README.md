@@ -7,9 +7,10 @@ Developed for SOFT807 Cloud Applications Development,
 Auckland Institute of Studies (AIS).
 
 Originally developed for Assessment 1 and enhanced for
-Assessment 3 with application-level encryption, security,
-horizontal scaling, automated testing and multi-cloud
-deployment preparation.
+Assessment 3 with application-level encryption, improved
+security, scalability, automated testing and successful
+multi-cloud deployment on Microsoft Azure and Amazon
+Web Services (AWS).
 
 ## 1. Application Features
 
@@ -56,14 +57,23 @@ deployment preparation.
 Customer Browser
         |
         v
-HTTPS / Cloud Load Balancer
+Cloud Application Endpoint
+        |
+        v
+Cloud Hosting / Load Balancing
         |
         v
 Stateless Node.js Application Instances
         |
         v
-PostgreSQL Database
+TLS-Protected PostgreSQL Database
 ```
+
+Azure provides HTTPS-enabled application hosting through
+Azure App Service. The AWS assessment deployment uses an
+Application Load Balancer with an HTTP endpoint.
+
+Database connections use verified TLS on both platforms.
 
 Application instances share a database and use JWT
 authentication without requiring server-side session storage.
@@ -389,54 +399,58 @@ http://localhost:3006
 The production image uses Node.js 22, reproducible
 dependency installation and non-root execution.
 
+
 ## 11. Microsoft Azure Deployment
 
-Azure is the primary cloud platform selected for Assessment 3.
+Microsoft Azure is the primary cloud platform selected
+for Assessment 3. SkyBistro was successfully deployed
+in the New Zealand North region.
 
-### Planned Azure Services
+### Implemented Azure Services
 
-| Service | Purpose |
+| Service | Implementation |
 |---|---|
-| Azure App Service | Application hosting and scaling |
-| Azure Database for PostgreSQL | Managed relational database |
-| Azure Virtual Machine | IaaS implementation |
-| Azure Managed Disks | Virtual machine storage |
+| Azure App Service | Node.js application hosting |
+| Azure Database for PostgreSQL | Managed PostgreSQL database |
+| Azure Virtual Machine | Windows Server security demonstration |
+| Azure Managed Disks | Storage encryption at rest |
 | Azure Virtual Network | Network infrastructure |
-| Network Security Groups | Network access control |
-| Azure Key Vault | Secure secret management |
-| Azure Blob Storage | Private object storage |
+| Network Security Groups | Restricted network access |
+| Azure Key Vault | Secure application secret management |
+| Azure Blob Storage | Private and encrypted object storage |
 | Azure Monitor | Resource and performance monitoring |
-| Microsoft Defender Antivirus | VM antimalware protection |
+| Microsoft Defender Antivirus | Windows VM antimalware protection |
 
-### Deployment Preparation
+### Application Deployment
+
+Application URL:
+
+https://skybistro-app-1796173410.azurewebsites.net
+
+The application is hosted using Azure App Service
+with a managed PostgreSQL database.
+
+The deployment includes:
+
+- HTTPS-enabled application access.
+- Verified TLS database connections.
+- Application-level AES-256-GCM encryption.
+- Managed identity integration with Azure Key Vault.
+- Application health and database connectivity endpoints.
+- Resource monitoring through Azure Monitor.
+
+### Deployment Helper
+
+The repository includes an Azure deployment helper
+for packaging, deployment and application verification.
 
 ```bash
 az login
 bash deploy/azure.sh preflight
-```
 
-The default deployment region is New Zealand North,
-subject to subscription permissions and service availability.
-
-Azure resources must be provisioned and configured
-before deploying the application.
-
-The deployment helper does not automatically create
-or delete cloud infrastructure.
-
-### Application Deployment
-
-After provisioning App Service, PostgreSQL,
-managed identity and Key Vault references,
-initialize the cloud database using npm run db:init
-with the cloud database connection and cloud secrets.
-
-Then deploy the committed application source:
-
-```bash
 export RG=rg-skybistro
 export PLAN=plan-skybistro
-export APP=your-azure-web-app-name
+export APP=skybistro-app-1796173410
 
 bash deploy/azure.sh package
 bash deploy/azure.sh deploy-code
@@ -444,68 +458,234 @@ bash deploy/azure.sh status
 bash deploy/azure.sh health
 ```
 
-The working tree must be clean before packaging.
+Azure resources must be provisioned before using the
+deployment helper. The working tree must be clean
+before packaging.
 
-### Azure Horizontal Scaling
+The helper does not automatically create or delete
+cloud infrastructure.
+
+### Azure Scalability
+
+Horizontal scaling was attempted by requesting two
+App Service instances. However, the available Azure
+subscription quota restricted the deployment to one
+instance.
+
+Vertical scaling was selected as the alternative
+Azure scalability approach.
+
+The repository retains horizontal scaling commands
+for environments with sufficient subscription quota.
 
 ```bash
 bash deploy/azure.sh scale-out
-```
-
-This requests two App Service plan instances.
-
-Verify instance readiness before performance testing:
-
-```bash
-node scripts/loadtest.js https://YOUR-APP-HOSTNAME 200 10 menu
-```
-
-Return to one instance after collecting evidence:
-
-```bash
 bash deploy/azure.sh scale-in
 ```
 
+These commands are supported deployment capabilities,
+not evidence of successful Azure horizontal scaling
+during this assessment.
+
 ### Azure Secret Management
 
-The planned configuration uses App Service managed
-identity and native Azure Key Vault references for:
+Azure App Service uses managed identity and native
+Azure Key Vault references for:
 
 - Database connection string.
 - JWT signing secret.
 - Application encryption key.
 
-No additional Key Vault client library is required.
+Application secrets are not hardcoded in the source
+code or committed to the repository.
+
+### Azure Security and Monitoring
+
+Additional security demonstrations include a Windows
+Server virtual machine, managed disk encryption,
+restricted network access, Microsoft Defender
+Antivirus and Windows Firewall.
+
+Azure Blob Storage demonstrates private object storage,
+encryption at rest, authenticated access and soft delete.
+
+Azure Monitor provides application and infrastructure
+performance metrics.
+
+The Windows VM and Blob Storage implementations are
+standalone assessment demonstrations rather than
+direct dependencies of the hosted application.
+
 
 ## 12. Amazon Web Services Deployment
 
-AWS is the secondary cloud platform selected for Assessment 3.
+Amazon Web Services (AWS) is the secondary cloud
+platform selected for Assessment 3.
 
-### Planned AWS Services
+SkyBistro was successfully deployed in the Asia Pacific
+(Sydney) region, ap-southeast-2.
 
-| Service | Purpose |
+### Implemented AWS Services
+
+| Service | Implementation |
 |---|---|
-| AWS Elastic Beanstalk | Application hosting and scaling |
-| Amazon EC2 | Virtual machine infrastructure |
-| Amazon RDS for PostgreSQL | Managed database |
-| Amazon EBS | Virtual machine storage |
+| AWS Elastic Beanstalk | Node.js application hosting |
+| Amazon EC2 | Application compute and Windows security demonstration |
+| Amazon RDS for PostgreSQL | Managed relational database |
+| Amazon EBS | Virtual machine storage and encryption |
 | Amazon VPC | Network infrastructure |
-| AWS Security Groups | Network access control |
-| AWS Secrets Manager | Secret management |
-| Amazon CloudWatch | Monitoring |
+| AWS Security Groups | Restricted network access |
+| Application Load Balancer | Application traffic distribution |
+| EC2 Auto Scaling | Horizontal scaling demonstration |
+| AWS Secrets Manager | Secure application secret management |
+| Amazon S3 | Private encrypted object storage |
+| Amazon CloudWatch | Infrastructure and application-related metrics |
 | Microsoft Defender Antivirus | Windows VM antimalware protection |
 
-AWS uses the same application source code,
-database schema and encryption implementation.
+### Application Deployment
 
-AWS-specific deployment documentation is maintained
-separately by the AWS team member.
+Application URL:
 
-Azure and AWS may use separate databases and
-independent encryption keys.
+http://skybistro-aws-dev.eba-cqhxnv3m.ap-southeast-2.elasticbeanstalk.com
 
-Instances serving the same deployment must use
-consistent JWT secrets and database encryption keys.
+Elastic Beanstalk environment:
+
+SkyBistro-aws-dev
+
+The application uses the same source code, database
+schema and application-level encryption implementation
+as the Azure deployment.
+
+Amazon RDS provides a private PostgreSQL database
+with restricted security group access.
+
+Database connections use verified TLS with the AWS
+RDS certificate authority bundle included in the
+repository.
+
+### AWS Database TLS Configuration
+
+The AWS deployment uses:
+
+```text
+DB_SSL=true
+DB_CA_CERT_PATH=certs/rds-global-bundle.pem
+```
+
+The database connection string is supplied through
+secure environment configuration.
+
+TLS certificate verification remains enabled.
+
+### AWS Secret Management
+
+AWS Secrets Manager stores the following application
+secrets:
+
+- Database connection string.
+- JWT signing secret.
+- Application encryption key.
+
+Elastic Beanstalk retrieves these values through
+native secret references and an IAM instance role
+with permissions scoped to the required secrets.
+
+Actual secret values must not be committed to Git.
+
+### AWS Horizontal Scaling
+
+Horizontal scaling was demonstrated by increasing
+the Elastic Beanstalk environment from one EC2
+application instance to two instances.
+
+The Application Load Balancer distributed requests
+across the application instances.
+
+Application instance identifiers and performance
+testing were used to demonstrate multi-instance
+operation.
+
+The environment was subsequently returned to one
+instance to reduce ongoing cloud costs.
+
+This was a manual horizontal scaling demonstration
+using Auto Scaling group capacity configuration,
+rather than a demonstration of automatic scaling
+triggered by workload thresholds.
+
+### AWS Storage Security
+
+Amazon S3 was configured with:
+
+- Block Public Access.
+- SSE-S3 AES-256 server-side encryption.
+- Object versioning.
+- Authenticated object upload.
+- Restricted anonymous object access.
+
+Synthetic demonstration data was used.
+
+The S3 bucket is a standalone storage security
+demonstration and is not directly integrated into
+the SkyBistro application.
+
+### AWS Virtual Machine Security
+
+A separate Windows Server EC2 instance was used
+to demonstrate infrastructure security, including:
+
+- Restricted Remote Desktop access.
+- EBS encryption.
+- Microsoft Defender Antivirus.
+- Real-time antimalware protection.
+- Scheduled antivirus scanning.
+- Windows Firewall.
+- Password policy hardening.
+
+This demonstration was performed in a separate
+team member's AWS account.
+
+The Windows VM does not host or directly protect
+the Elastic Beanstalk application.
+
+### AWS Monitoring
+
+Amazon CloudWatch was used to observe native
+metrics for:
+
+- EC2 CPU and network utilization.
+- RDS CPU, connections, memory and storage.
+- Application Load Balancer request count.
+- Application Load Balancer target response time.
+
+The assessment uses native monitoring metrics
+without requiring additional custom dashboards
+or paid detailed monitoring.
+
+### AWS Deployment Limitations
+
+The public AWS assessment endpoint uses HTTP.
+Verified TLS is enabled for database connections,
+but this does not provide HTTPS protection for
+browser-to-application communication.
+
+Only synthetic assessment data should be used.
+
+A production deployment would require HTTPS,
+appropriate certificate management and further
+security and operational hardening.
+
+### Multi-Cloud Configuration
+
+Azure and AWS use independent databases and
+deployment-specific encryption keys.
+
+Instances within the same deployment must use
+consistent JWT secrets and encryption keys.
+
+The implementation demonstrates deployment
+portability across both platforms rather than
+automatic cross-cloud failover or replication.
 
 ## 13. API Endpoints
 
@@ -539,6 +719,8 @@ slots without exposing customer personal information.
 
 ```text
 SkyBistro/
+├── certs/
+│   └── rds-global-bundle.pem
 ├── db/
 │   ├── schema.sql
 │   └── seed.sql
@@ -591,23 +773,34 @@ Assessment 3 secondary cloud deployment method.
 
 Budget alerts do not automatically prevent cloud charges.
 
+
 ## 16. Assessment 3 Enhancements
 
 - AES-256-GCM application-level encryption.
 - Migration of plaintext reservation emails.
-- TLS database certificate verification.
+- Authorized reservation email decryption.
+- Verified TLS database connections.
 - Multi-instance application identification.
 - Local round-robin load balancing.
 - Enhanced performance testing.
 - Expanded automated smoke testing.
 - Hardened production Docker configuration.
-- Secure environment-variable management.
-- Azure deployment preparation.
-- AWS deployment preparation.
+- Successful Microsoft Azure deployment.
+- Successful Amazon Web Services deployment.
+- Azure Key Vault integration.
+- AWS Secrets Manager integration.
+- Azure vertical scaling approach.
+- AWS horizontal scaling demonstration.
+- Azure and AWS virtual machine security.
+- Private and encrypted cloud object storage.
+- Azure Monitor and Amazon CloudWatch monitoring.
+- Cloud cost management.
 - SQL submission scripts.
 
-Cloud-specific implementation evidence and evaluation
-results will be documented in the final assessment report.
+Cloud-specific implementation evidence, scalability
+results, security evaluation, pricing comparison and
+identified limitations are documented in the final
+Assessment 3 report.
 
 ## 17. Academic Purpose
 
