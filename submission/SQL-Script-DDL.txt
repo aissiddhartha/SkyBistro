@@ -1,3 +1,9 @@
+]633;E;{   echo "-- SkyBistro database creation"\x3b   echo "-- Execute the following using PostgreSQL psql."\x3b   echo "-- For a fresh local database only."\x3b   echo "CREATE DATABASE skybistro\x3b"\x3b   echo '\\connect skybistro'\x3b   echo ""\x3b   cat db/schema.sql\x3b } > submission/SQL-Script-DDL.txt;45f75a08-1336-49c7-880d-e76e4cb2a327]633;C-- SkyBistro database creation
+-- Execute the following using PostgreSQL psql.
+-- For a fresh local database only.
+CREATE DATABASE skybistro;
+\connect skybistro
+
 -- SkyBistro database schema (PostgreSQL 13+)
 -- Safe to run more than once. Run with:  psql "$DATABASE_URL" -f db/schema.sql
 
